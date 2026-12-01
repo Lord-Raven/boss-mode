@@ -107,9 +107,9 @@ config_schema:
   properties:
     reduceChinese:
       title: "Reduce Chinese"
-      description: "If enabled, the stage will attempt to reduce the amount of Chinese in responses."
+      description: "If enabled, the stage will attempt to reduce the amount of Chinese in responses. Disabling *may* improve instruction adherence."
       type: string
-      default: "False"
+      default: "True"
       enum: ["True", "False"]
     enhanceMaxTokens:
       title: "Enhance Command Max Tokens"

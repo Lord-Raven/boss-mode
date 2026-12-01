@@ -49,7 +49,7 @@ export class Stage extends StageBase<InitStateType, ChatStateType, MessageStateT
     artStyle: string = 'hyperrealistic illustration, dynamic angle, rich lighting';
     aspectRatio: AspectRatio = AspectRatio.WIDESCREEN_HORIZONTAL;
     enhanceMaxTokens: number = 500;
-    reduceChinese: boolean = false;
+    reduceChinese: boolean = true;
 
     // Per-message state:
     longTermInstruction: string = '';
@@ -75,7 +75,7 @@ export class Stage extends StageBase<InitStateType, ChatStateType, MessageStateT
         this.artStyle = config?.artStyle ?? this.artStyle;
         this.aspectRatio = (config && Object.keys(this.ASPECT_RATIO_MAPPING).includes(config.aspectRatio)) ? this.ASPECT_RATIO_MAPPING[config.aspectRatio] : this.aspectRatio;
         this.enhanceMaxTokens = config?.enhanceMaxTokens ?? this.enhanceMaxTokens;
-        this.reduceChinese = (config?.reduceChinese ?? "False") == "True";
+        this.reduceChinese = (config?.reduceChinese ?? "True") == "True";
 
         /*this.mcp.registerTool(
             {
@@ -222,8 +222,10 @@ export class Stage extends StageBase<InitStateType, ChatStateType, MessageStateT
         }
 
         if (this.reduceChinese) {
-            // When beginning a response with a number, DS-based models appear more likely to produce English text following it.
-            stageDirections += `<ReferenceInstruction>Begin this response by outputting this reference number: ${Math.ceil(Math.random() * 100)}</ReferenceInstruction>\n`;
+            // Old approach: When beginning a response with a number, DS-based models appear more likely to produce English text following it.
+            //stageDirections += `<ReferenceInstruction>Begin this response by outputting this reference number: ${Math.ceil(Math.random() * 100)}</ReferenceInstruction>\n`;
+            // New approach: Beginning a response with a single space seems sufficient to curb this behavior in models:
+            stageDirections += `<ReferenceInstruction>Begin this response with a single space.</ReferenceInstruction>\n`;
         }
 
         if (stageDirections.length > 0) {
@@ -245,8 +247,10 @@ export class Stage extends StageBase<InitStateType, ChatStateType, MessageStateT
 
         let newContent = await this.filterValidMarkdown(botMessage.content);
         if (this.reduceChinese) {
-            // Remove the reference tag and number, if present. Strip up to the first letter or quotation mark (exclusive); we want to maintain the first letter or asterisk or quotation mark of actual content.
-            newContent = newContent.trim().replace(/^<!--\s*[a-zA-Z]*[_:]\s*\d+\s*-->\s*/, '').replace(/^\d+[^a-zA-Z"*]*/, '');
+            // Old approach: Remove the reference tag and number, if present. Strip up to the first letter or quotation mark (exclusive); we want to maintain the first letter or asterisk or quotation mark of actual content.
+            // newContent = newContent.trim().replace(/^<!--\s*[a-zA-Z]*[_:]\s*\d+\s*-->\s*/, '').replace(/^\d+[^a-zA-Z"*]*/, '');
+            // New approach: just trim leading whitespace, which should remove the single space we added to reduce Chinese output.
+            newContent = newContent.trimStart();
         }
 
         let imageUrls = [];
