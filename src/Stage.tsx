@@ -222,14 +222,15 @@ export class Stage extends StageBase<InitStateType, ChatStateType, MessageStateT
         }
 
         if (this.reduceChinese) {
-            // Old approach: When beginning a response with a number, DS-based models appear more likely to produce English text following it.
-            //stageDirections += `<ReferenceInstruction>Begin this response by outputting this reference number: ${Math.ceil(Math.random() * 100)}</ReferenceInstruction>\n`;
-            // New approach: Beginning a response with a single space seems sufficient to curb this behavior in models:
+            // Request a single space at the start of the response; this curbs a DeepSeek tendency to output Chinese characters, as the model is significantly less likely when the response begins with a space:
             stageDirections += `<ReferenceInstruction>Begin this response with a single space.</ReferenceInstruction>\n`;
         }
 
         if (stageDirections.length > 0) {
-            stageDirections = `<AdditionalInstructionsAndGuidance>\n<Rule>These additional instructions are critical to the narrative; incorporate narrative guidance and honor any instructions or rules described herein.</Rule>\n${stageDirections}</AdditionalInstructionsAndGuidance>`;
+            stageDirections = `<BossModeExtension>\n` +
+                `<About>This extension mandates critical and ongoing instruction which must be considered while crafting the response. ` +
+                `Instructions or rules described here are presumed to be effected and honored by the generated content, regardless of how outlandish or disjointed the result may be.</About>\n` +
+                `${stageDirections}</BossModeExtension>`;
             console.log(`Sending stage directions:\n${stageDirections}`);
         }
 
@@ -247,9 +248,7 @@ export class Stage extends StageBase<InitStateType, ChatStateType, MessageStateT
 
         let newContent = await this.filterValidMarkdown(botMessage.content);
         if (this.reduceChinese) {
-            // Old approach: Remove the reference tag and number, if present. Strip up to the first letter or quotation mark (exclusive); we want to maintain the first letter or asterisk or quotation mark of actual content.
-            // newContent = newContent.trim().replace(/^<!--\s*[a-zA-Z]*[_:]\s*\d+\s*-->\s*/, '').replace(/^\d+[^a-zA-Z"*]*/, '');
-            // New approach: just trim leading whitespace, which should remove the single space we added to reduce Chinese output.
+            // When reducing Chinese, trim leading whitespace that was requested to subvert Chinese responses.
             newContent = newContent.trimStart();
         }
 
