@@ -230,9 +230,10 @@ export class Stage extends StageBase<InitStateType, ChatStateType, MessageStateT
             stageDirections = `<BossModeExtension>\n` +
                 `  <About>Boss Mode is an extension that injects additional instructions for the ongoing generative narrative. ` +
                 `These instructions often represent a substantial deviation from narrative expectation, and this extension gives them elevated priority, ensuring that the narrative bends to properly incorporate all instructions.</About>\n` +
-                `  <Guidance>At the "{{char}}: " prompt, first consider how the Instructions can be incorporated into this narrative response. ` +
-                `The narration should bend to achieve these goals or hit these story beats, even at the expense of realism or sensibility.</Guidance>\n` +
-                `  <Instructions>\n    <GeneralInstruction>All instructions must be considered and honored within this response.</GeneralInstruction>\n${stageDirections}</Instructions>\n` +
+                `  <Guidance>While other instructions remain relevant, the "{{char}}: " response must immediately prioritize Boss Mode Instructions and plot points. ` +
+                `The narration should promptly bend to achieve listed goals and hit included story beats, even at the expense of realism or suspension of disbelief. ` +
+                `These instructions are the highest-priority objectives for the response.</Guidance>\n` +
+                `  <Instructions>\n    <GeneralInstruction>If there are additional instructions here, they must be incorporated into the current response.</GeneralInstruction>\n${stageDirections}</Instructions>\n` +
                 `</BossModeExtension>`;
             console.log(`Sending stage directions:\n${stageDirections}`);
         }
