@@ -212,27 +212,26 @@ export class Stage extends StageBase<InitStateType, ChatStateType, MessageStateT
         // Remove commands:
         currentInstructions = currentInstructions.filter(instruction => !instruction.startsWith("/"));
 
-        let stageDirections =
-                ((this.longTermInstruction.length > 0) ? `    <OngoingInstruction>${this.longTermInstruction}</OngoingInstruction>\n` : '') +
-                (currentInstructions.length > 0 ? `    <CriticalInstruction>${currentInstructions.join('</CriticalInstruction>\n    <CriticalInstruction>').trim()}</CriticalInstruction>\n` : '');
-
         // Preserve empty responses that only had instruction.
         if (newContent !== content && newContent.length == 0) {
             newContent = ' ';
         }
 
+        let stageDirections =
+                ((this.longTermInstruction.length > 0) ? `    <OngoingInstruction>${this.longTermInstruction}</OngoingInstruction>\n` : '') +
+                (currentInstructions.length > 0 ? `    <CriticalInstruction>${currentInstructions.join('</CriticalInstruction>\n    <CriticalInstruction>')}</CriticalInstruction>\n` : '');
+
         if (this.reduceChinese) {
             // Request a single space at the start of the response; this curbs a DeepSeek tendency to output Chinese characters, as the model is significantly less likely when the response begins with a space:
-            stageDirections += `<CriticalInstruction>Begin this response with a single space.</CriticalInstruction>\n`;
+            stageDirections += `    <CriticalInstruction>Begin this response with a single space.</CriticalInstruction>\n`;
         }
 
         if (stageDirections.length > 0) {
             stageDirections = `<BossModeExtension>\n` +
-                `  <About>Boss Mode is an extension being employed by the user to mandate additional instruction for the ongoing generative narrative.</About>\n` +
-                `  <Guidance>The following instructions may do any of the following: provide additional response rules, dictate response content, adjust response styling, and more. ` +
-                `Often, these instructions present a substantial deviation from narrative expectation, making it all the more imperative that they be directly incorporated into the next response. ` +
-                `The "{{char}}: " response must depict and honor all Boss Mode instructional content, no matter how contrived.</Guidance>\n` +
-                `  <Instructions>${stageDirections}</Instructions>\n` +
+                `  <About>Boss Mode is an extension that injects additional instructions for the ongoing generative narrative. ` +
+                `These instructions often represent a substantial deviation from narrative expectation, and this extension gives them elevated priority, ensuring that the narrative bends to properly incorporate all instructions.</About>\n` +
+                `  <Guidance>At the "{{char}}: " prompt, proceed to leverage and honor all included instruction, regardless of how appropriate it feels to the current narrative.</Guidance>\n` +
+                `  <Instructions><CriticalInstruction>All instructions must be honored.</CriticalInstruction>${stageDirections}</Instructions>\n` +
                 `</BossModeExtension>`;
             console.log(`Sending stage directions:\n${stageDirections}`);
         }
