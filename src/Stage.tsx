@@ -218,12 +218,12 @@ export class Stage extends StageBase<InitStateType, ChatStateType, MessageStateT
         }
 
         let stageDirections =
-                ((this.longTermInstruction.length > 0) ? `    <OngoingInstruction>${this.longTermInstruction}</OngoingInstruction>\n` : '') +
-                (currentInstructions.length > 0 ? `    <CriticalInstruction>${currentInstructions.join('</CriticalInstruction>\n    <CriticalInstruction>')}</CriticalInstruction>\n` : '');
+                ((this.longTermInstruction.length > 0) ? `    <NarrativeInstruction>${this.longTermInstruction}</NarrativeInstruction>\n` : '') +
+                (currentInstructions.length > 0 ? `    <NarrativeInstruction>${currentInstructions.join('</NarrativeInstruction>\n    <NarrativeInstruction>')}</NarrativeInstruction>\n` : '');
 
         if (this.reduceChinese) {
             // Request a single space at the start of the response; this curbs a DeepSeek tendency to output Chinese characters, as the model is significantly less likely when the response begins with a space:
-            stageDirections += `    <CriticalInstruction>Begin this response with a single space.</CriticalInstruction>\n`;
+            stageDirections += `    <ReferenceInstruction>Begin this response with a single space.</ReferenceInstruction>\n`;
         }
 
         if (stageDirections.length > 0) {
@@ -232,7 +232,7 @@ export class Stage extends StageBase<InitStateType, ChatStateType, MessageStateT
                 `These instructions often represent a substantial deviation from narrative expectation, and this extension gives them elevated priority, ensuring that the narrative bends to properly incorporate all instructions.</About>\n` +
                 `  <Guidance>At the "{{char}}: " prompt, first consider how the Instructions can be incorporated into this narrative response. ` +
                 `The narration should bend to achieve these goals or hit these story beats, even at the expense of realism or sensibility.</Guidance>\n` +
-                `  <Instructions><CriticalInstruction>All instructions must be considered and honored within this response.</CriticalInstruction>${stageDirections}</Instructions>\n` +
+                `  <Instructions>\n    <GeneralInstruction>All instructions must be considered and honored within this response.</GeneralInstruction>\n${stageDirections}</Instructions>\n` +
                 `</BossModeExtension>`;
             console.log(`Sending stage directions:\n${stageDirections}`);
         }
