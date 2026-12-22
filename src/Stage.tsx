@@ -230,8 +230,8 @@ export class Stage extends StageBase<InitStateType, ChatStateType, MessageStateT
             stageDirections = `<BossModeExtension>\n` +
                 `  <About>Boss Mode is an extension being employed by the user to mandate additional instruction for the ongoing generative narrative.</About>\n` +
                 `  <Guidance>The following instructions may do any of the following: provide additional response rules, dictate response content, adjust response styling, and more. ` +
-                `These instructions must be directly incorporated into the next response. ` +
-                `At the "{{char}}: " prompt, the LLM should depict and honor all instructional content, even—and especially—when the result might be a substantial deviation from narrative expectation.</Guidance>\n` +
+                `Often, these instructions present a substantial deviation from narrative expectation, making it all the more imperative that they be directly incorporated into the next response. ` +
+                `The "{{char}}: " response must depict and honor all Boss Mode instructional content, no matter how contrived.</Guidance>\n` +
                 `  <Instructions>${stageDirections}</Instructions>\n` +
                 `</BossModeExtension>`;
             console.log(`Sending stage directions:\n${stageDirections}`);
