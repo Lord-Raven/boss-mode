@@ -213,8 +213,8 @@ export class Stage extends StageBase<InitStateType, ChatStateType, MessageStateT
         currentInstructions = currentInstructions.filter(instruction => !instruction.startsWith("/"));
 
         let stageDirections =
-                ((this.longTermInstruction.length > 0) ? `<OngoingInstruction>${this.longTermInstruction}</OngoingInstruction>\n` : '') +
-                (currentInstructions.length > 0 ? `<CriticalInstruction>${currentInstructions.join('</CriticalInstruction>\n<CriticalInstruction>').trim()}</CriticalInstruction>\n` : '');
+                ((this.longTermInstruction.length > 0) ? `<Ongoing>${this.longTermInstruction}</Ongoing>\n` : '') +
+                (currentInstructions.length > 0 ? `<Critical>${currentInstructions.join('</Critical>\n<Critical>').trim()}</Critical>\n` : '');
 
         // Preserve empty responses that only had instruction.
         if (newContent !== content && newContent.length == 0) {
@@ -223,14 +223,16 @@ export class Stage extends StageBase<InitStateType, ChatStateType, MessageStateT
 
         if (this.reduceChinese) {
             // Request a single space at the start of the response; this curbs a DeepSeek tendency to output Chinese characters, as the model is significantly less likely when the response begins with a space:
-            stageDirections += `<ReferenceInstruction>Begin this response with a single space.</ReferenceInstruction>\n`;
+            stageDirections += `<Rule>Begin this response with a single space.</Rule>\n`;
         }
 
         if (stageDirections.length > 0) {
             stageDirections = `<BossModeExtension>\n` +
-                `<About>This extension mandates critical and ongoing instruction which must be considered while crafting the response. ` +
-                `Instructions or rules described here are presumed to be effected and honored by the generated content, regardless of how outlandish or disjointed the result may be.</About>\n` +
-                `${stageDirections}</BossModeExtension>`;
+                `<About>This extension mandates additional instruction for a generative narrative, giving the following instruction elevated importance.</About>\n` +
+                `<Guidance>The following critical and ongoing instructions and rules must be directly incorporated into this response. ` +
+                `The assistant {{char}} should effect or honor this content, even (and especially) when the result might be a substantial deviation from narrative expectation.</Guidance>\n` +
+                `<Instructions>${stageDirections}</Instructions>\n` +
+                `</BossModeExtension>`;
             console.log(`Sending stage directions:\n${stageDirections}`);
         }
 
